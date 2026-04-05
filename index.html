@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQA Chemistry Reaction Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --surface2: #21262d; --surface3: #2d333b;
+    --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+    --blue: #58a6ff; --green: #3fb950; --orange: #f0883e;
+    --purple: #bc8cff; --pink: #ff7b9c; --yellow: #e3b341;
+    --teal: #39d353; --red: #f85149; --cyan: #79c0ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; padding: 28px 20px 80px; }
+
+  header { text-align: center; margin-bottom: 36px; }
+  header h1 { font-family: 'Space Mono', monospace; font-size: clamp(1.2rem, 2.5vw, 1.8rem); color: var(--blue); margin-bottom: 6px; }
+  header p { color: var(--muted); font-size: 0.85rem; }
+
+  /* TABS */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 36px; }
+  .tab { padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.8rem; font-family: 'Space Mono', monospace; cursor: pointer; transition: all 0.2s; }
+  .tab:hover { border-color: var(--blue); color: var(--blue); }
+  .tab.active { background: var(--blue); border-color: var(--blue); color: #000; font-weight: 700; }
+
+  /* GLOSSARY BAR */
+  .glossary-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 32px; }
+  .glossary-bar h3 { font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--yellow); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .glossary-item { background: var(--surface2); border-radius: 8px; padding: 10px 14px; }
+  .glossary-term { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--cyan); margin-bottom: 4px; }
+  .glossary-def { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+  .glossary-ex { font-size: 0.72rem; color: var(--green); margin-top: 4px; font-style: italic; }
+
+  /* GROUP VIEW */
+  .group-view { display: none; }
+  .group-view.active { display: block; }
+  .group-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+  .central-box { display: inline-block; padding: 12px 24px; border-radius: 12px; font-family: 'Space Mono', monospace; font-size: 1rem; font-weight: 700; border: 2px solid; flex-shrink: 0; }
+  .group-desc { color: var(--muted); font-size: 0.84rem; line-height: 1.6; max-width: 560px; padding-top: 4px; }
+
+  /* CARDS */
+  .reactions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+  .reaction-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: border-color 0.2s, transform 0.15s; }
+  .reaction-card:hover { transform: translateY(-2px); border-color: #444d56; }
+  .card-top { padding: 16px 18px 14px; position: relative; }
+  .card-top::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 12px 12px 0 0; }
+  .arrow-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .reactant-tag { font-family: 'Space Mono', monospace; font-size: 0.72rem; padding: 4px 10px; border-radius: 6px; border: 1px solid; opacity: 0.9; }
+  .arrow-symbol { font-size: 1rem; color: var(--muted); flex-shrink: 0; }
+  .product-tag { font-family: 'Space Mono', monospace; font-size: 0.72rem; padding: 4px 10px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+  .meta-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge { font-size: 0.67rem; padding: 3px 8px; border-radius: 4px; font-weight: 600; letter-spacing: 0.3px; }
+  .badge-type { background: #1c2d3f; color: var(--blue); }
+  .badge-mech { background: #1f2d1f; color: var(--green); }
+  .conditions-box { background: var(--surface2); border-radius: 8px; padding: 9px 12px; font-size: 0.76rem; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+  .conditions-box strong { color: var(--orange); font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 3px; }
+  .notes-box { font-size: 0.74rem; color: #8b949e; line-height: 1.55; border-left: 2px solid var(--border); padding-left: 10px; }
+  .click-hint { font-size: 0.67rem; color: #444d56; text-align: right; margin-top: 10px; font-style: italic; }
+
+  /* EXPANDED PANEL */
+  .card-expanded { display: none; border-top: 1px solid var(--border); background: var(--surface2); padding: 20px 18px; }
+  .card-expanded.open { display: block; }
+  .exp-section { margin-bottom: 18px; }
+  .exp-section:last-child { margin-bottom: 0; }
+  .exp-label { font-family: 'Space Mono', monospace; font-size: 0.67rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; padding: 3px 8px; border-radius: 4px; display: inline-block; }
+  .exp-label.mech { background: #1f2d1f; color: var(--green); }
+  .exp-label.elec { background: #1c2d3f; color: var(--cyan); }
+  .exp-label.naming { background: #2d1f3f; color: var(--purple); }
+  .exp-label.realworld { background: #2d2010; color: var(--orange); }
+  .exp-label.examtip { background: #2d1414; color: var(--red); }
+  .exp-label.keyterms { background: #1e2d1e; color: var(--teal); }
+  .exp-content { font-size: 0.79rem; color: #c9d1d9; line-height: 1.7; }
+  .exp-content p { margin-bottom: 8px; }
+  .exp-content p:last-child { margin-bottom: 0; }
+
+  /* Mechanism steps */
+  .mech-steps { list-style: none; counter-reset: step; }
+  .mech-steps li { counter-increment: step; display: flex; gap: 12px; margin-bottom: 10px; align-items: flex-start; }
+  .mech-steps li::before { content: counter(step); background: var(--surface3); color: var(--green); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 700; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .mech-steps li span { font-size: 0.78rem; color: #c9d1d9; line-height: 1.6; }
+
+  /* Curly arrow notation */
+  .curly { font-family: 'Space Mono', monospace; background: var(--surface3); border-radius: 6px; padding: 10px 14px; font-size: 0.73rem; color: var(--yellow); margin: 8px 0; line-height: 1.8; white-space: pre-wrap; }
+
+  /* Naming table */
+  .naming-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 6px; }
+  .naming-table th { background: var(--surface3); color: var(--purple); padding: 7px 10px; text-align: left; font-family: 'Space Mono', monospace; font-size: 0.67rem; }
+  .naming-table td { padding: 6px 10px; border-bottom: 1px solid var(--border); color: #c9d1d9; }
+  .naming-table tr:last-child td { border-bottom: none; }
+
+  /* Group accent colours */
+  .g-alkanes .central-box { border-color: #6e7681; color: #6e7681; }
+  .g-alkanes .card-top::before { background: #6e7681; }
+  .g-alkanes .reactant-tag { border-color: #6e7681; color: #6e7681; background: #1a1f26; }
+
+  .g-alkenes .central-box { border-color: var(--green); color: var(--green); }
+  .g-alkenes .card-top::before { background: var(--green); }
+  .g-alkenes .reactant-tag { border-color: var(--green); color: var(--green); background: #141f1a; }
+
+  .g-haloalkanes .central-box { border-color: var(--yellow); color: var(--yellow); }
+  .g-haloalkanes .card-top::before { background: var(--yellow); }
+  .g-haloalkanes .reactant-tag { border-color: var(--yellow); color: var(--yellow); background: #1e1c14; }
+
+  .g-alcohols .central-box { border-color: var(--blue); color: var(--blue); }
+  .g-alcohols .card-top::before { background: var(--blue); }
+  .g-alcohols .reactant-tag { border-color: var(--blue); color: var(--blue); background: #131c26; }
+
+  .g-carbonyls .central-box { border-color: var(--orange); color: var(--orange); }
+  .g-carbonyls .card-top::before { background: var(--orange); }
+  .g-carbonyls .reactant-tag { border-color: var(--orange); color: var(--orange); background: #1e1914; }
+
+  .g-carboxylic .central-box { border-color: var(--red); color: var(--red); }
+  .g-carboxylic .card-top::before { background: var(--red); }
+  .g-carboxylic .reactant-tag { border-color: var(--red); color: var(--red); background: #1e1414; }
+
+  .g-amines .central-box { border-color: var(--purple); color: var(--purple); }
+  .g-amines .card-top::before { background: var(--purple); }
+  .g-amines .reactant-tag { border-color: var(--purple); color: var(--purple); background: #1c1626; }
+
+  .g-aromatic .central-box { border-color: var(--pink); color: var(--pink); }
+  .g-aromatic .card-top::before { background: var(--pink); }
+  .g-aromatic .reactant-tag { border-color: var(--pink); color: var(--pink); background: #1e141a; }
+
+  .g-polymers .central-box { border-color: var(--teal); color: var(--teal); }
+  .g-polymers .card-top::before { background: var(--teal); }
+  .g-polymers .reactant-tag { border-color: var(--teal); color: var(--teal); background: #141e14; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AQA A-Level Chemistry // Reaction Map</h1>
+  <p>Click any reaction card to expand full mechanism, naming conventions, real-world uses & exam tips</p>
+</header>
+
+<!-- GLOSSARY -->
+<div class="glossary-bar">
+  <h3>⚗ Key Definitions</h3>
+  <div class="glossary-grid">
+    <div class="glossary-item">
+      <div class="glossary-term">NUCLEOPHILE</div>
+      <div class="glossary-def">An electron-pair donor that attacks electron-deficient (δ+) centres. Has a lone pair or negative charge.</div>
+      <div class="glossary-ex">Examples: OH⁻, CN⁻, NH₃, H₂O, halide ions (Cl⁻, Br⁻, I⁻), amines</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">ELECTROPHILE</div>
+      <div class="glossary-def">An electron-pair acceptor that attacks electron-rich centres. Has a δ+ charge or full positive charge.</div>
+      <div class="glossary-ex">Examples: NO₂⁺, H⁺, Br₂ (polarised), acylium ion RCO⁺, carbocations</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">FREE RADICAL</div>
+      <div class="glossary-def">A species with an unpaired electron. Highly reactive. Formed by homolytic fission (bond breaks so each atom gets one electron).</div>
+      <div class="glossary-ex">Examples: Cl•, Br•, •CH₃, •OH</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">HOMOLYTIC FISSION</div>
+      <div class="glossary-def">Bond breaks so each atom receives one electron from the bonding pair → two radicals formed. Shown with half-headed (fishhook) curly arrows.</div>
+      <div class="glossary-ex">Cl–Cl → Cl• + Cl•  (under UV light)</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">HETEROLYTIC FISSION</div>
+      <div class="glossary-def">Bond breaks so one atom takes both electrons → ions formed (cation + anion). Shown with full-headed curly arrows.</div>
+      <div class="glossary-ex">H–Br → H⁺ + Br⁻</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">ADDITION REACTION</div>
+      <div class="glossary-def">Two molecules combine to form one product. No atoms lost. Typically occurs across C=C double bonds.</div>
+      <div class="glossary-ex">Alkene + Br₂ → dibromoalkane</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">SUBSTITUTION REACTION</div>
+      <div class="glossary-def">One atom or group is replaced by another. Overall number of molecules stays the same.</div>
+      <div class="glossary-ex">R–Br + OH⁻ → R–OH + Br⁻</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">ELIMINATION REACTION</div>
+      <div class="glossary-def">A small molecule (usually H₂O or HX) is removed from a molecule to form a double bond.</div>
+      <div class="glossary-ex">Alcohol → alkene + H₂O (dehydration)</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">CONDENSATION REACTION</div>
+      <div class="glossary-def">Two molecules join with loss of a small molecule (usually H₂O or HCl). Forms esters, amides, polymers.</div>
+      <div class="glossary-ex">Carboxylic acid + alcohol → ester + H₂O</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">CURLY ARROW</div>
+      <div class="glossary-def">Represents movement of an electron pair. Starts from lone pair or bond, ends where electrons go. Never starts from an atom directly.</div>
+      <div class="glossary-ex">Full head = pair of electrons. Half head (fishhook) = single electron (radical reactions)</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">HALOGEN CARRIER (LEWIS ACID)</div>
+      <div class="glossary-def">Accepts an electron pair from a halogen molecule, polarising the X–X bond to generate an electrophile. Used in aromatic halogenation and Friedel-Crafts.</div>
+      <div class="glossary-ex">AlCl₃, FeBr₃, AlBr₃</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">MARKOVNIKOV'S RULE</div>
+      <div class="glossary-def">In addition to an unsymmetrical alkene, H adds to the carbon that already has more H atoms (forming the more stable carbocation intermediate).</div>
+      <div class="glossary-ex">CH₂=CH₂ + HBr: major product is CH₃CH₂Br not BrCH₂CH₃ (same here — but with propene: 2-bromopropane not 1-bromopropane)</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">ZAITSEV'S RULE</div>
+      <div class="glossary-def">In elimination reactions, the more substituted (more stable) alkene is the major product.</div>
+      <div class="glossary-ex">2-bromobutane + ethanolic NaOH → but-2-ene (major) not but-1-ene</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">CATIONIC SURFACTANT</div>
+      <div class="glossary-def">A surfactant with a positively charged head group. Reduces surface tension. The long hydrocarbon tail is hydrophobic; the charged N⁺ head is hydrophilic.</div>
+      <div class="glossary-ex">Quaternary ammonium salts — used in fabric softeners, antiseptics, conditioners</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">DELOCALISATION ENERGY</div>
+      <div class="glossary-def">The extra stability of benzene (152 kJ/mol) compared to the theoretical Kekulé structure, due to delocalisation of π electrons across all 6 carbons.</div>
+      <div class="glossary-ex">Measured from enthalpy of hydrogenation: predicted −360, actual −208 → difference = 152 kJ/mol</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">REFLUX</div>
+      <div class="glossary-def">Heating a reaction mixture with a condenser attached so vapour is condensed and returned. Maintains temperature without losing volatile reactants/solvents.</div>
+      <div class="glossary-ex">Used in esterification, hydrolysis, oxidation of alcohols</div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="show('alkanes',this)">Alkanes</div>
+  <div class="tab" onclick="show('alkenes',this)">Alkenes</div>
+  <div class="tab" onclick="show('haloalkanes',this)">Halogenoalkanes</div>
+  <div class="tab" onclick="show('alcohols',this)">Alcohols</div>
+  <div class="tab" onclick="show('carbonyls',this)">Aldehydes & Ketones</div>
+  <div class="tab" onclick="show('carboxylic',this)">Carboxylic Acids & Derivatives</div>
+  <div class="tab" onclick="show('amines',this)">Amines</div>
+  <div class="tab" onclick="show('aromatic',this)">Aromatic (Benzene)</div>
+  <div class="tab" onclick="show('polymers',this)">Polymers</div>
+</div>
+
+<!-- GROUP VIEWS -->
+<div class="group-view g-alkanes active" id="view-alkanes">
+  <div class="group-header">
+    <div class="central-box">ALKANE (CₙH₂ₙ₊₂)</div>
+    <div class="group-desc">Saturated hydrocarbons — all single bonds, no functional group. Limited reactivity. Only undergo free radical substitution and combustion under normal conditions.</div>
+  </div>
+  <div class="reactions-grid" id="grid-alkanes"></div>
+</div>
+
+<div class="group-view g-alkenes" id="view-alkenes">
+  <div class="group-header">
+    <div class="central-box">ALKENE (CₙH₂ₙ)</div>
+    <div class="group-desc">Unsaturated — C=C π bond is electron-rich and acts as a nucleophile toward electrophiles. Much more reactive than alkanes.</div>
+  </div>
+  <div class="reactions-grid" id="grid-alkenes"></div>
+</div>
+
+<div class="group-view g-haloalkanes" id="view-haloalkanes">
+  <div class="group-header">
+    <div class="central-box">HALOGENOALKANE (R–X)</div>
+    <div class="group-desc">Polar C–X bond (C is δ+). Susceptible to nucleophilic attack. Reactivity order: R–I > R–Br > R–Cl (C–I weakest bond, breaks most easily).</div>
+  </div>
+  <div class="reactions-grid" id="grid-haloalkanes"></div>
+</div>
+
+<div class="group-view g-alcohols" id="view-alcohols">
+  <div class="group-header">
+    <div class="central-box">ALCOHOL (R–OH)</div>
+    <div class="group-desc">Highly versatile — can be oxidised, substituted, eliminated, or esterified depending on conditions. The OH group drives most of the chemistry.</div>
+  </div>
+  <div class="reactions-grid" id="grid-alcohols"></div>
+</div>
+
+<div class="group-view g-carbonyls" id="view-carbonyls">
+  <div class="group-header">
+    <div class="central-box">ALDEHYDE / KETONE (C=O)</div>
+    <div class="group-desc">Carbonyl group — C is δ+ (electrophilic). Aldehydes can be oxidised further; ketones cannot. Both undergo nucleophilic addition.</div>
+  </div>
+  <div class="reactions-grid" id="grid-carbonyls"></div>
+</div>
+
+<div class="group-view g-carboxylic" id="view-carboxylic">
+  <div class="group-header">
+    <div class="central-box">CARBOXYLIC ACIDS & DERIVATIVES</div>
+    <div class="group-desc">Includes carboxylic acids (COOH), acyl chlorides (COCl), acid anhydrides, and esters. Reactivity order: acyl chloride > acid anhydride > carboxylic acid > ester.</div>
+  </div>
+  <div class="reactions-grid" id="grid-carboxylic"></div>
+</div>
+
+<div class="group-view g-amines" id="view-amines">
+  <div class="group-header">
+    <div class="central-box">AMINE (R–NH₂)</div>
+    <div class="group-desc">Lone pair on N makes amines both nucleophiles and weak bases. Base strength: aliphatic amine > ammonia > aromatic amine (phenylamine).</div>
+  </div>
+  <div class="reactions-grid" id="grid-amines"></div>
+</div>
+
+<div class="group-view g-aromatic" id="view-aromatic">
+  <div class="group-header">
+    <div class="central-box">BENZENE (C₆H₆)</div>
+    <div class="group-desc">Delocalised π system (6 electrons over 6 carbons). 152 kJ/mol more stable than Kekulé structure. Strongly prefers electrophilic substitution over addition to preserve aromaticity.</div>
+  </div>
+  <div class="reactions-grid" id="grid-aromatic"></div>
+</div>
+
+<div class="group-view g-polymers" id="view-polymers">
+  <div class="group-header">
+    <div class="central-box">POLYMERS</div>
+    <div class="group-desc">Addition polymers (no small molecule lost, from alkenes) vs condensation polymers (H₂O or HCl lost per link, from bifunctional monomers).</div>
+  </div>
+  <div class="reactions-grid" id="grid-polymers"></div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+// Each reaction: { reactant, product, type, mech, conditions, notes, expanded: { mechanism[], electrophile?, naming?, realworld?, examtip? } }
+
+const DATA = {
+  alkanes: [
+    {
+      reactant: "Alkane + Cl₂/Br₂", product: "Halogenoalkane + HX",
+      type: "Free radical substitution", mech: "Free radical substitution",
+      conditions: "UV light (photochemical initiation)",
+      notes: "3 stages: initiation, propagation, termination. Always gives a mixture of products.",
+      expanded: {
+        mechanism: [
+          { label: "Initiation", text: "UV light breaks the Cl–Cl (or Br–Br) bond homolytically → two Cl• (or Br•) radicals. Each atom gets one electron. Cl–Cl → 2Cl•" },
+          { label: "Propagation (step 1)", text: "Cl• attacks a C–H bond, abstracts H: CH₄ + Cl• → •CH₃ + HCl. A new radical is generated — the chain continues." },
+          { label: "Propagation (step 2)", text: "•CH₃ attacks Cl₂: •CH₃ + Cl₂ → CH₃Cl + Cl•. Cl• is regenerated — the chain propagates indefinitely." },
+          { label: "Termination", text: "Any two radicals combine: Cl• + Cl• → Cl₂ ; •CH₃ + Cl• → CH₃Cl ; •CH₃ + •CH₃ → C₂H₆. Chain ends — no new radicals generated." },
+        ],
+        curly: "Homolytic fission — use HALF-HEADED (fishhook) arrows:\nCl–Cl  →  Cl•  +  •Cl\n         ↑ one electron each way",
+        naming: [
+          ["Alkane", "Halogenoalkane name", "Example"],
+          ["Methane + Cl₂", "Chloromethane", "CH₃Cl"],
+          ["Ethane + Br₂", "Bromoethane", "C₂H₅Br"],
+          ["Propane + Cl₂", "1-chloropropane OR 2-chloropropane", "CH₃CH₂CH₂Cl or CH₃CHClCH₃"],
+        ],
+        realworld: "Used industrially to make chlorinated solvents (e.g. CH₂Cl₂, dichloromethane) used in paint stripping. Also manufacture of CFCs (now banned due to ozone depletion). The mixture of products is a major disadvantage — hard to purify.",
+        examtip: "Always name all 3 stages. 'Propagation' must show the chain nature — the radical is regenerated. Termination = any two radicals combining. Common error: drawing full-headed arrows for radical reactions — must use fishhook (half-headed) arrows.",
+      }
+    },
+    {
+      reactant: "Alkane + O₂ (excess)", product: "CO₂ + H₂O",
+      type: "Complete combustion", mech: "—",
+      conditions: "Ignition, excess oxygen",
+      notes: "Limited O₂ → CO (toxic, incomplete combustion) or C (soot). Complete = blue flame.",
+      expanded: {
+        mechanism: [
+          { label: "General equation", text: "CₙH₂ₙ₊₂ + (3n+1)/2 O₂ → n CO₂ + (n+1) H₂O" },
+          { label: "Example: methane", text: "CH₄ + 2O₂ → CO₂ + 2H₂O" },
+          { label: "Example: propane", text: "C₃H₈ + 5O₂ → 3CO₂ + 4H₂O" },
+          { label: "Incomplete combustion", text: "Limited O₂: 2CH₄ + 3O₂ → 2CO + 4H₂O (CO is toxic — binds haemoglobin). Very limited O₂: CH₄ + O₂ → C + 2H₂O (soot)." },
+        ],
+        realworld: "Combustion of fossil fuels (natural gas, petrol, diesel) for energy generation and transport. CO₂ produced contributes to greenhouse effect and climate change. CO from car exhausts is a major urban air pollutant — catalytic converters convert 2CO + O₂ → 2CO₂.",
+        examtip: "Balance combustion equations carefully — especially for longer chain alkanes. CO vs CO₂ is a common exam distinction. Always state conditions: 'excess oxygen' for complete, 'limited oxygen' for incomplete.",
+      }
+    },
+  ],
+
+  alkenes: [
+    {
+      reactant: "Alkene + HBr or HCl", product: "Halogenoalkane",
+      type: "Electrophilic addition", mech: "Electrophilic addition",
+      conditions: "Room temperature, no solvent",
+      notes: "Markovnikov's rule applies. H adds to C with more H already. Via carbocation intermediate.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1 — Electrophile approaches", text: "H–Br is polarised: Hδ+ – Brδ–. The π electrons of the C=C attack the δ+ H, breaking the H–Br bond heterolytically." },
+          { label: "Step 2 — Carbocation formed", text: "H adds to one carbon (the one with more H, per Markovnikov's rule). The other carbon becomes a carbocation (C+) — a planar, electron-deficient intermediate." },
+          { label: "Step 3 — Nucleophilic attack", text: "Br⁻ (now a free nucleophile) attacks the carbocation from either side → halogenoalkane product." },
+        ],
+        curly: "π electrons → attack Hδ+\nH–Br bond breaks heterolytically → Br⁻\nBr⁻ lone pair → attacks carbocation C+",
+        naming: [
+          ["Alkene", "Reagent", "Major product (Markovnikov)"],
+          ["Propene (CH₃CH=CH₂)", "HBr", "2-bromopropane (not 1-bromopropane)"],
+          ["But-1-ene", "HCl", "2-chlorobutane"],
+          ["Ethene", "HBr", "Bromoethane (only product — symmetrical)"],
+        ],
+        realworld: "Manufacture of halogenoalkanes for use as solvents and in further synthesis (e.g. making pharmaceuticals). Addition of HBr to isoprene used in synthetic rubber production.",
+        examtip: "Must use full-headed curly arrows (pairs of electrons). Arrow must START from the π bond (or lone pair), not from the atom. Markovnikov = H goes to C with more H = forms the more stable (more substituted) carbocation.",
+      }
+    },
+    {
+      reactant: "Alkene + Br₂ (CCl₄)", product: "Dibromoalkane",
+      type: "Electrophilic addition", mech: "Electrophilic addition",
+      conditions: "Room temp, non-aqueous (CCl₄)",
+      notes: "Bromine water decolourises — standard test for C=C. Orange → colourless.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1 — Polarisation", text: "The electron-rich π bond induces a dipole in Br₂: the Br closer to the double bond becomes δ+. This Brδ+ acts as the electrophile." },
+          { label: "Step 2 — Bromonium ion", text: "π electrons attack Brδ+, forming a cyclic bromonium ion intermediate (Br bridges both carbons) and releasing Br⁻." },
+          { label: "Step 3 — Backside attack", text: "Br⁻ attacks one of the carbons of the bromonium ion from the opposite face → anti addition. Both Br atoms end up on opposite sides (trans)." },
+        ],
+        curly: "π electrons → attack δ+ Br\nBr–Br bond breaks → Br⁻ released\nBr⁻ → attacks bromonium ion carbon",
+        realworld: "The bromine water test is used in labs to distinguish saturated from unsaturated compounds. Dibromoalkanes are used as flame retardants and in synthesis of pharmaceuticals.",
+        examtip: "AQA does not require the bromonium ion — a simple carbocation mechanism is acceptable. Key point: the π electrons act as the nucleophile here, attacking the electrophile Br₂. Bromine water (aqueous) gives a slightly different product — bromohydrin — as water can also act as nucleophile.",
+      }
+    },
+    {
+      reactant: "Alkene + H₂O", product: "Alcohol",
+      type: "Hydration / Electrophilic addition", mech: "Electrophilic addition",
+      conditions: "Conc H₂SO₄ then H₂O; OR H₃PO₄, 300°C, 60 atm (industrial)",
+      notes: "Industrial route to ethanol. Markovnikov applies — OH goes to more substituted C.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1", text: "H⁺ (from H₂SO₄ or H₃PO₄) adds to the less substituted carbon of the double bond (Markovnikov) → carbocation formed." },
+          { label: "Step 2", text: "Water acts as nucleophile — lone pair on O attacks the carbocation." },
+          { label: "Step 3", text: "Loss of H⁺ from the oxonium ion intermediate → alcohol product. H⁺ is regenerated (catalytic)." },
+        ],
+        realworld: "Industrial manufacture of ethanol (IDA — industrial denatured alcohol) used in solvents, cleaning products, and as a fuel additive. Also used to make isopropanol (propan-2-ol) for hand sanitisers.",
+        examtip: "The industrial process uses a continuous flow — ethene + steam over H₃PO₄/silica catalyst at 300°C, 60 atm. Single-pass conversion is low (~5%) but unreacted ethene is recycled. Contrast with fermentation (batch process, lower purity, renewable feedstock).",
+      }
+    },
+    {
+      reactant: "Alkene + H₂", product: "Alkane",
+      type: "Hydrogenation", mech: "Electrophilic addition",
+      conditions: "Ni catalyst, 150°C, high pressure",
+      notes: "Exothermic. Used industrially to harden vegetable oils.",
+      expanded: {
+        mechanism: [
+          { label: "Heterogeneous catalysis", text: "H₂ and alkene adsorb onto the Ni surface. H–H bond weakens on the surface. H atoms transfer to the C=C double bond one at a time → alkane desorbs." },
+          { label: "Overall", text: "The π bond breaks and two new C–H bonds form. Both H atoms add to the same face of the double bond (syn addition) on the catalyst surface." },
+        ],
+        naming: [
+          ["Alkene", "Product alkane"],
+          ["Ethene (CH₂=CH₂)", "Ethane"],
+          ["Propene", "Propane"],
+          ["Cyclohexene", "Cyclohexane (ΔH = −120 kJ/mol)"],
+          ["Benzene", "Cyclohexane (ΔH = −208 kJ/mol, predicted −360)"],
+        ],
+        realworld: "Hydrogenation of vegetable oils (e.g. sunflower oil) converts liquid unsaturated fats to solid/semi-solid saturated fats for margarine and cooking fats. Partial hydrogenation historically produced trans fats (now largely phased out). Also used in fuel production (hydrocracking).",
+        examtip: "The enthalpy values for hydrogenation are crucial: cyclohexene = −120 kJ/mol, benzene (measured) = −208 kJ/mol, predicted Kekulé = −360 kJ/mol. Difference = 152 kJ/mol = delocalisation energy. Must be able to explain why this shows benzene is more stable.",
+      }
+    },
+    {
+      reactant: "n × Alkene", product: "Addition polymer",
+      type: "Addition polymerisation", mech: "Radical chain mechanism",
+      conditions: "High pressure; radical initiator or Ziegler-Natta catalyst",
+      notes: "No small molecule lost. Repeat unit = monomer with double bond opened.",
+      expanded: {
+        mechanism: [
+          { label: "Initiation", text: "A radical initiator (e.g. organic peroxide R–O–O–R) breaks down under heat/UV to give radicals R–O•. These attack the first monomer molecule to start the chain." },
+          { label: "Propagation", text: "The growing radical chain adds monomer units one by one. Each addition regenerates a new radical at the chain end. Thousands of units added." },
+          { label: "Termination", text: "Two growing chain radicals combine → polymer chain with no radical. Chain growth stops." },
+        ],
+        naming: [
+          ["Monomer", "Polymer name", "Properties/Uses"],
+          ["Ethene (CH₂=CH₂)", "Poly(ethene) — HDPE/LDPE", "Bags, bottles, pipes"],
+          ["Propene (CH₃CH=CH₂)", "Poly(propene) — PP", "Crates, ropes, car parts"],
+          ["Chloroethene (CH₂=CHCl)", "Poly(chloroethene) — PVC", "Pipes, window frames, flooring"],
+          ["Tetrafluoroethene (CF₂=CF₂)", "Poly(tetrafluoroethene) — PTFE", "Non-stick coatings, plumbing tape"],
+          ["Phenylethene (CH₂=CHC₆H₅)", "Poly(phenylethene) — polystyrene", "Packaging, insulation"],
+        ],
+        realworld: "Addition polymers are non-biodegradable — a major environmental problem. Solutions include: mechanical recycling, feedstock recycling (cracking back to monomers), combustion for energy recovery. Biodegradable alternatives (e.g. PLA from lactic acid) are being developed.",
+        examtip: "Draw repeat unit in square brackets with n outside and two bonds crossing the brackets. The repeat unit is NOT the same as the monomer — it has the double bond opened. Common error: forgetting the bonds at the ends of the repeat unit bracket.",
+      }
+    },
+  ],
+
+  haloalkanes: [
+    {
+      reactant: "Halogenoalkane + NaOH(aq)", product: "Alcohol + NaX",
+      type: "Nucleophilic substitution", mech: "SN2 (primary) / SN1 (tertiary)",
+      conditions: "Aqueous NaOH, heat under reflux",
+      notes: "OH⁻ is nucleophile. Primary → SN2. Tertiary → SN1. Secondary → mixture.",
+      expanded: {
+        mechanism: [
+          { label: "SN2 — Primary halogenoalkane", text: "OH⁻ attacks the δ+ carbon from the back (backside attack — 180° to leaving group). The C–X bond breaks simultaneously as the C–OH bond forms. Inversion of configuration at the carbon (Walden inversion). Concerted — one step." },
+          { label: "SN1 — Tertiary halogenoalkane", text: "Step 1: C–X bond breaks heterolytically → stable tertiary carbocation + X⁻ (slow, rate-determining step). Step 2: OH⁻ (or H₂O) attacks the planar carbocation from either face → racemic mixture (if chiral centre)." },
+          { label: "Why tertiary favours SN1", text: "Tertiary carbocations are stabilised by three alkyl groups donating electron density (+I effect). Primary carbocations are very unstable — SN2 preferred instead. Secondary can go either way." },
+        ],
+        curly: "SN2: OH⁻ lone pair → δ+ C (backside)\n    C–X bond breaks simultaneously → X⁻ leaves\nSN1 step 1: C–X → C+ + X⁻ (heterolytic)\nSN1 step 2: OH⁻ lone pair → C+",
+        naming: [
+          ["Halogenoalkane", "Product alcohol", "Mechanism"],
+          ["Bromoethane + NaOH(aq)", "Ethanol", "SN2"],
+          ["2-bromo-2-methylpropane + NaOH(aq)", "2-methylpropan-2-ol", "SN1"],
+          ["1-bromopropane + NaOH(aq)", "Propan-1-ol", "SN2"],
+        ],
+        examtip: "Rate of SN2: primary > secondary > tertiary (steric hindrance). Rate of SN1: tertiary > secondary > primary (carbocation stability). Bond strength matters too: C–I weakest → fastest hydrolysis; C–F strongest → slowest. To test for halide: add AgNO₃(aq) after hydrolysis — Cl⁻ gives white ppt, Br⁻ cream, I⁻ yellow.",
+      }
+    },
+    {
+      reactant: "Halogenoalkane + KCN (ethanolic)", product: "Nitrile + KX",
+      type: "Nucleophilic substitution", mech: "SN2",
+      conditions: "Ethanolic KCN, heat under reflux",
+      notes: "CN⁻ nucleophile. Carbon chain extended by 1 — key in synthesis.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1 — Nucleophile attacks", text: "CN⁻ (cyanide ion — lone pair on C) attacks the δ+ carbon of the halogenoalkane from the back (SN2)." },
+          { label: "Step 2 — Bond breaking", text: "C–X bond breaks heterolytically → X⁻ leaves as the C–CN bond forms. Simultaneous, concerted mechanism." },
+          { label: "Product use", text: "Nitrile (RCN) can be: (a) hydrolysed with dilute H₂SO₄ → carboxylic acid, OR (b) reduced with LiAlH₄ → primary amine. Both extend synthetic routes." },
+        ],
+        curly: "CN⁻ lone pair (on C) → attacks δ+ C\nC–X bond breaks → X⁻ leaves",
+        realworld: "The cyanide extension reaction is fundamental in organic synthesis — allows carbon chain to be built up one carbon at a time. Used in pharmaceutical synthesis where a specific chain length is required. Note: HCN and KCN are extremely toxic — handle with great care in fume cupboard.",
+        examtip: "Ethanolic (not aqueous) solvent is essential — aqueous conditions favour substitution by OH⁻ instead. The nucleophile is CN⁻ (cyanide ion), not HCN. The carbon of CN⁻ is the nucleophilic end (not N). This is one of the most tested synthetic routes — know it as a chain extension method.",
+      }
+    },
+    {
+      reactant: "Halogenoalkane + excess NH₃", product: "Primary amine",
+      type: "Nucleophilic substitution", mech: "SN2",
+      conditions: "Excess ethanolic NH₃, heat in sealed tube",
+      notes: "Excess NH₃ prevents over-alkylation. Sealed tube needed — NH₃ is a gas.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1 — NH₃ as nucleophile", text: "NH₃ lone pair attacks the δ+ carbon → C–X bond breaks → forms RNH₃⁺X⁻ (ammonium salt intermediate)." },
+          { label: "Step 2 — Deprotonation", text: "A second NH₃ molecule deprotonates the ammonium salt → primary amine (RNH₂) + NH₄⁺X⁻." },
+          { label: "Over-alkylation", text: "RNH₂ is also a nucleophile (lone pair on N). If more halogenoalkane is present, RNH₂ can react again → secondary amine (R₂NH) → tertiary amine (R₃N) → quaternary ammonium salt (R₄N⁺X⁻)." },
+          { label: "Preventing over-alkylation", text: "Use a large excess of NH₃ so the halogenoalkane is much more likely to encounter NH₃ than the primary amine product. Dilutes the chance of further substitution." },
+        ],
+        curly: "NH₃ lone pair → δ+ C\nC–X breaks → X⁻ leaves → RNH₃⁺\nNH₃ lone pair → H on RNH₃⁺ (deprotonation) → RNH₂",
+        naming: [
+          ["Halogenoalkane", "Amine product", "Name"],
+          ["Bromoethane + NH₃", "CH₃CH₂NH₂", "Ethylamine (ethan-1-amine)"],
+          ["1-bromopropane + NH₃", "CH₃CH₂CH₂NH₂", "Propylamine (propan-1-amine)"],
+        ],
+        realworld: "Manufacture of amines for use in dyes, pharmaceuticals, and rubber accelerators. Methylamine (from chloromethane + NH₃) is used in manufacture of the herbicide glyphosate (Roundup).",
+        examtip: "Sealed tube is essential — mention this in the exam. Without it, NH₃ gas escapes and the reaction cannot proceed. Excess NH₃ is key — if the question asks why, it's to prevent over-alkylation (not just 'to ensure reaction completes').",
+      }
+    },
+    {
+      reactant: "Halogenoalkane + NaOH (ethanolic)", product: "Alkene + NaX + H₂O",
+      type: "Elimination", mech: "E2 elimination",
+      conditions: "Ethanolic NaOH, heat under reflux",
+      notes: "OH⁻ acts as base. Zaitsev's rule: more substituted alkene preferred. Contrast: aqueous NaOH → substitution.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1 — Base removes H", text: "OH⁻ acts as a base (not nucleophile here). It removes an H⁺ from a carbon adjacent to the C–X carbon (the β-carbon)." },
+          { label: "Step 2 — Simultaneous", text: "As H is removed, the C–H electrons form a π bond between the two carbons. Simultaneously the C–X bond breaks and X⁻ leaves. All in one concerted step (E2)." },
+          { label: "Zaitsev's rule", text: "The more substituted (more stable) alkene is the major product. More substituted = more alkyl groups around the double bond = more hyperconjugation/inductive stabilisation." },
+        ],
+        curly: "OH⁻ → H (on β-carbon, removes H+)\nC–H bond electrons → form π bond\nC–X bond → breaks, X⁻ leaves",
+        naming: [
+          ["Halogenoalkane", "Zaitsev (major) product", "Minor product"],
+          ["2-bromobutane", "But-2-ene", "But-1-ene"],
+          ["2-bromo-2-methylpropane", "2-methylpropene (only product)", "—"],
+          ["Bromoethane", "Ethene (only product)", "—"],
+        ],
+        examtip: "Aqueous NaOH → substitution (nucleophile). Ethanolic NaOH → elimination (base). This contrast is a classic AQA question. The solvent determines the outcome. Temperature also matters — higher temperature favours elimination over substitution.",
+      }
+    },
+  ],
+
+  alcohols: [
+    {
+      reactant: "Primary alcohol + [O] (distil)", product: "Aldehyde",
+      type: "Oxidation", mech: "—",
+      conditions: "K₂Cr₂O₇/H₂SO₄(aq), warm and distil product immediately",
+      notes: "Distil immediately to prevent further oxidation. Cr₂O₇²⁻ orange → Cr³⁺ green.",
+      expanded: {
+        mechanism: [
+          { label: "Oxidising agent", text: "Acidified potassium dichromate(VI): K₂Cr₂O₇/H₂SO₄. The Cr₂O₇²⁻ ion is reduced from Cr(VI) to Cr(III) — orange → green colour change." },
+          { label: "Why distil immediately", text: "The aldehyde product (boiling point lower than the alcohol) is distilled off as soon as it forms, before the oxidising agent can oxidise it further to the carboxylic acid." },
+          { label: "Half equation", text: "Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O (reduction of chromium). The alcohol is oxidised — [O] notation represents the transfer of oxygen." },
+        ],
+        naming: [
+          ["Primary alcohol", "Aldehyde product", "Name"],
+          ["Methanol (CH₃OH)", "Methanal (HCHO)", "Formaldehyde"],
+          ["Ethanol (C₂H₅OH)", "Ethanal (CH₃CHO)", "Acetaldehyde"],
+          ["Propan-1-ol", "Propanal (CH₃CH₂CHO)", "Propionaldehyde"],
+        ],
+        realworld: "Ethanal (acetaldehyde) is an intermediate in vinegar production (ethanol → ethanal → ethanoic acid). Methanal (formaldehyde) used as a preservative (formalin). Aldehydes are important fragrance and flavour compounds.",
+        examtip: "Must specify 'distil immediately' — without this, the product is the carboxylic acid, not the aldehyde. The colour change (orange → green) is worth mentioning as evidence of oxidation. Tollens' and Fehling's can distinguish aldehyde from ketone.",
+      }
+    },
+    {
+      reactant: "Secondary alcohol + [O]", product: "Ketone",
+      type: "Oxidation", mech: "—",
+      conditions: "K₂Cr₂O₇/H₂SO₄(aq), heat under reflux",
+      notes: "Ketone cannot be oxidised further. Cr still goes orange → green.",
+      expanded: {
+        mechanism: [
+          { label: "Oxidation", text: "Secondary alcohol → ketone. The C–H bond on the carbon bearing the OH is broken; C=O forms. No further oxidation possible as the carbonyl carbon has no H." },
+          { label: "Testing the product", text: "Ketone: Tollens' negative (no silver mirror), Fehling's negative (stays blue), K₂Cr₂O₇ stays orange on further addition." },
+        ],
+        naming: [
+          ["Secondary alcohol", "Ketone product"],
+          ["Propan-2-ol (CH₃CHOHCH₃)", "Propanone (CH₃COCH₃) — acetone"],
+          ["Butan-2-ol", "Butanone (CH₃COCH₂CH₃) — MEK"],
+          ["Pentan-3-ol", "Pentan-3-one"],
+        ],
+        realworld: "Propanone (acetone) is the most important industrial ketone — used as a solvent in nail varnish remover, paints, and plastics manufacture. Butanone (MEK) used in adhesives and coatings.",
+        examtip: "Distinguish: primary alcohol → aldehyde (distil) or carboxylic acid (reflux). Secondary alcohol → ketone (reflux). Tertiary alcohol → no reaction with K₂Cr₂O₇. Colour change with Cr₂O₇²⁻ tells you oxidation happened, but you need further tests to identify the product.",
+      }
+    },
+    {
+      reactant: "Alcohol + carboxylic acid", product: "Ester + H₂O",
+      type: "Esterification / Condensation", mech: "Nucleophilic addition-elimination",
+      conditions: "Conc H₂SO₄ catalyst, heat under reflux",
+      notes: "Reversible equilibrium. Use excess of one reactant or remove H₂O to drive right.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1 — Protonation", text: "H₂SO₄ protonates the carbonyl oxygen of the carboxylic acid → makes the carbonyl carbon more electrophilic (more δ+)." },
+          { label: "Step 2 — Nucleophilic addition", text: "The lone pair on the oxygen of the alcohol attacks the electrophilic carbonyl carbon → tetrahedral intermediate formed." },
+          { label: "Step 3 — Elimination", text: "The OH group (from the original carboxylic acid) is protonated and leaves as H₂O → ester bond (C–O–C=O) forms." },
+          { label: "Step 4 — Deprotonation", text: "H⁺ is lost, regenerating the acid catalyst. Overall: acid + alcohol → ester + H₂O." },
+        ],
+        naming: [
+          ["Alcohol", "Carboxylic acid", "Ester name", "Formula"],
+          ["Ethanol", "Ethanoic acid", "Ethyl ethanoate", "CH₃COOC₂H₅"],
+          ["Methanol", "Propanoic acid", "Methyl propanoate", "C₂H₅COOCH₃"],
+          ["Propan-1-ol", "Ethanoic acid", "Propyl ethanoate", "CH₃COOC₃H₇"],
+          ["Ethanol", "Benzoic acid", "Ethyl benzoate", "C₆H₅COOC₂H₅"],
+        ],
+        realworld: "Esters are responsible for many fruit flavours and fragrances: ethyl ethanoate (pear drops/nail varnish remover), pentyl ethanoate (banana), octyl ethanoate (orange). Used as solvents, plasticisers, and in perfumes. Fats and oils are naturally occurring esters of glycerol and fatty acids.",
+        examtip: "Naming rule: alcohol provides the alkyl group (first word = alkyl from alcohol), acid provides the acyl group (second word = acid name with -ic acid → -ate). The reaction is slow and reversible — always state 'reversible equilibrium' and how to improve yield (excess reagent, remove water, remove ester by distillation).",
+      }
+    },
+    {
+      reactant: "Alcohol + acyl chloride", product: "Ester + HCl",
+      type: "Condensation", mech: "Nucleophilic addition-elimination",
+      conditions: "Room temperature, no catalyst needed",
+      notes: "Faster and irreversible — better yield than esterification. HCl fumes produced.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1", text: "Lone pair on O of alcohol attacks the electrophilic carbonyl C of the acyl chloride (C is very δ+ due to electronegative Cl and O)." },
+          { label: "Step 2", text: "C=O π bond breaks → electrons go to O → tetrahedral intermediate with negative oxygen." },
+          { label: "Step 3", text: "C–Cl bond breaks → Cl⁻ leaves (good leaving group). C=O reforms → ester product." },
+          { label: "Step 4", text: "HCl produced (H⁺ from the oxonium intermediate + Cl⁻). HCl may react with excess alcohol → but mainly escapes as gas." },
+        ],
+        curly: "O lone pair (alcohol) → C=O carbon of acyl chloride\nC=O π bond → O (forms O⁻)\nC–Cl bond → Cl⁻ leaves\nC=O reforms",
+        realworld: "Acyl chlorides used in pharmaceutical synthesis where clean, high-yield ester or amide formation is needed. Aspirin (acetylsalicylic acid) can be made by reaction of salicylic acid with ethanoyl chloride (or ethanoic anhydride — safer). Used in polymer synthesis (e.g. Kevlar uses similar acylation chemistry).",
+        examtip: "No catalyst needed (very reactive). Irreversible — drives to completion. HCl is a by-product — mention misty fumes in practical questions. Mechanism = nucleophilic addition-elimination (NOT just substitution). The C=O reforms at the end — key step.",
+      }
+    },
+    {
+      reactant: "Alcohol dehydration", product: "Alkene + H₂O",
+      type: "Elimination", mech: "—",
+      conditions: "Conc H₃PO₄ or Al₂O₃ catalyst, heat",
+      notes: "Reverse of hydration. Zaitsev's rule applies for unsymmetrical alcohols.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1 — Protonation", text: "H⁺ (from H₃PO₄ or generated at Al₂O₃ surface) protonates the OH group → –OH₂⁺ (a much better leaving group than OH⁻)." },
+          { label: "Step 2 — Carbocation", text: "H₂O leaves → carbocation formed at the carbon that had the OH." },
+          { label: "Step 3 — Elimination", text: "H⁺ is lost from an adjacent carbon → π bond forms → alkene product. H⁺ is regenerated (catalytic)." },
+        ],
+        naming: [
+          ["Alcohol", "Alkene product (major, Zaitsev)"],
+          ["Ethanol", "Ethene"],
+          ["Propan-2-ol", "Propene"],
+          ["Butan-2-ol", "But-2-ene (major) and but-1-ene (minor)"],
+        ],
+        realworld: "Industrial production of ethene from bio-ethanol (fermentation then dehydration) — a renewable feedstock route. Ethene is then used to make poly(ethene), ethanol (re-hydration), and other chemicals.",
+        examtip: "Conditions are key: conc H₂SO₄/H₃PO₄ at high temperature (e.g. 170°C for ethanol → ethene) OR Al₂O₃ at 350°C. Lower temperature with H₂SO₄ gives ether (two alcohol molecules join — not required at A-level but be aware). Always check: what's the question asking for the conditions?",
+      }
+    },
+    {
+      reactant: "Alcohol + PCl₅", product: "Chloroalkane + HCl + POCl₃",
+      type: "Nucleophilic substitution", mech: "—",
+      conditions: "Room temperature, anhydrous",
+      notes: "Misty HCl fumes confirm OH group — test for alcohols.",
+      expanded: {
+        mechanism: [
+          { label: "Reaction", text: "PCl₅ reacts violently with any OH-containing compound at room temperature. It converts R–OH → R–Cl cleanly." },
+          { label: "Products", text: "R–OH + PCl₅ → R–Cl + POCl₃ + HCl. All three products form simultaneously. HCl gives misty fumes in moist air." },
+          { label: "Test for OH", text: "Add PCl₅ to the unknown compound. If misty fumes of HCl are produced, an OH group is present (could be alcohol, carboxylic acid, or water)." },
+        ],
+        realworld: "PCl₅ and SOCl₂ are used industrially to convert carboxylic acids to acyl chlorides (R–COOH → R–COCl) — the acyl chloride is then used for further synthesis (more reactive than the acid). SOCl₂ is preferred as the only by-products (SO₂, HCl) are gases that escape, leaving pure acyl chloride.",
+        examtip: "The HCl fumes test is important — but note that PCl₅ reacts with ANY OH group including water and COOH. Always say 'misty fumes of HCl' — not just 'white fumes'. POCl₃ is also produced but usually not asked about.",
+      }
+    },
+  ],
+
+  carbonyls: [
+    {
+      reactant: "Aldehyde/Ketone + NaBH₄", product: "Alcohol",
+      type: "Reduction", mech: "Nucleophilic addition",
+      conditions: "NaBH₄ in water/ethanol, room temperature",
+      notes: "H⁻ is nucleophile. Aldehyde → 1° alcohol. Ketone → 2° alcohol.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1 — Hydride attack", text: "NaBH₄ provides H⁻ (hydride ion — nucleophile). H⁻ lone pair attacks the δ+ carbonyl carbon." },
+          { label: "Step 2 — Alkoxide formed", text: "C=O π bond breaks → electrons go to O → alkoxide ion R–O⁻ (or R₂C–O⁻) formed." },
+          { label: "Step 3 — Protonation", text: "The alkoxide is protonated by water (solvent) → alcohol product. Overall: C=O → C–OH." },
+        ],
+        curly: "H⁻ (from NaBH₄) → attacks δ+ C of C=O\nC=O π bond → O⁻ (alkoxide)\nH₂O → protonates O⁻ → OH",
+        naming: [
+          ["Carbonyl compound", "Product alcohol", "Type of alcohol"],
+          ["Methanal (HCHO)", "Methanol", "Primary"],
+          ["Ethanal (CH₃CHO)", "Ethanol", "Primary"],
+          ["Propanone (CH₃COCH₃)", "Propan-2-ol", "Secondary"],
+          ["Butanone", "Butan-2-ol", "Secondary"],
+        ],
+        realworld: "Reduction of carbonyl groups is fundamental in pharmaceutical synthesis — many drug molecules contain chiral alcohol centres made by reducing ketones. NaBH₄ is used in preference to LiAlH₄ because it's safer (doesn't react violently with water or alcohols) and selective (reduces C=O but not COOH or esters).",
+        examtip: "NaBH₄ is a MILD reducing agent — only reduces aldehydes and ketones, NOT carboxylic acids, esters, or alkenes. LiAlH₄ is a STRONG reducing agent — reduces everything including COOH and esters. The nucleophile is H⁻ (hydride ion) — not H₂.",
+      }
+    },
+    {
+      reactant: "Aldehyde/Ketone + HCN", product: "Hydroxynitrile",
+      type: "Nucleophilic addition", mech: "Nucleophilic addition",
+      conditions: "KCN(aq) + H₂SO₄ (generates HCN in situ); room temperature",
+      notes: "CN⁻ nucleophile. New C–C bond. Creates chiral centre → racemic mixture. HCN is extremely toxic.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1 — CN⁻ attacks", text: "CN⁻ (cyanide ion — lone pair on carbon) acts as nucleophile. Attacks the δ+ carbonyl carbon from either face (the carbonyl is planar)." },
+          { label: "Step 2 — Alkoxide formed", text: "C=O π bond breaks → electrons move to O → alkoxide O⁻ formed. New C–CN bond has formed." },
+          { label: "Step 3 — Protonation", text: "H⁺ (from HCN or H₂O) protonates the alkoxide → OH group formed → hydroxynitrile product." },
+          { label: "Chirality", text: "The product has a new chiral centre (tetrahedral C with 4 different groups). Attack can occur from either face → equal amounts of R and S enantiomers = racemic mixture (racemate). No optical activity overall." },
+        ],
+        curly: "CN⁻ lone pair (on C) → attacks δ+ C=O carbon\nC=O π bond → O⁻\nH⁺ → protonates O⁻ → OH",
+        naming: [
+          ["Carbonyl", "Product hydroxynitrile", "Chiral centre?"],
+          ["Ethanal + HCN", "2-hydroxypropanenitrile", "Yes — racemic mixture"],
+          ["Propanone + HCN", "2-hydroxy-2-methylpropanenitrile", "No — two identical CH₃ groups"],
+          ["Propanal + HCN", "2-hydroxybutanenitrile", "Yes — racemic mixture"],
+        ],
+        realworld: "Hydroxynitrile products can be hydrolysed to 2-hydroxy acids (α-hydroxy acids) — used in skincare products (AHAs like lactic acid, glycolic acid). The reaction is used in pharmaceutical synthesis to build complex molecules with chiral centres. Importantly: HCN is one of the most toxic substances known — exposure even in small quantities can be lethal.",
+        examtip: "Why use KCN + H₂SO₄ rather than pure HCN? HCN is an extremely toxic gas — generating it in situ from safer reagents is much safer than handling liquid HCN directly. Always mention the toxicity in a 'suggest safety precautions' question. The nucleophile is CN⁻, not HCN.",
+      }
+    },
+    {
+      reactant: "Aldehyde/Ketone + 2,4-DNP", product: "Orange/yellow precipitate",
+      type: "Condensation (test reaction)", mech: "—",
+      conditions: "Brady's reagent (2,4-dinitrophenylhydrazine in H₂SO₄/methanol)",
+      notes: "Test for C=O. Recrystallise and measure melting point to identify specific carbonyl compound.",
+      expanded: {
+        mechanism: [
+          { label: "Condensation", text: "The NH₂ group of 2,4-DNPH reacts with the C=O group. Water is eliminated → forms a coloured crystalline derivative (a hydrazone)." },
+          { label: "Colour", text: "Orange or yellow crystalline precipitate. The exact shade varies but always a warm colour — never white or colourless." },
+          { label: "Identification", text: "Recrystallise the precipitate to purify it. Measure its melting point. Compare to a database of known 2,4-DNP derivative melting points → identifies the specific aldehyde or ketone." },
+        ],
+        realworld: "The 2,4-DNP test and melting point comparison was historically the main method for identifying unknown carbonyl compounds before modern spectroscopy (NMR, mass spec) became available. Still used as a teaching tool and in qualitative analysis.",
+        examtip: "2,4-DNP tests FOR the presence of a C=O group — it's positive for BOTH aldehydes and ketones. To distinguish between them, you need a secondary test: Tollens' (silver mirror = aldehyde) or Fehling's (brick-red ppt = aldehyde). Iodoform test (yellow CHI₃ ppt) is positive for CH₃C=O– (methyl ketones) and ethanol/secondary alcohols with CH₃CHOH– group.",
+      }
+    },
+    {
+      reactant: "Aldehyde + Tollens' reagent", product: "Silver mirror + carboxylate",
+      type: "Oxidation (test reaction)", mech: "—",
+      conditions: "Ammoniacal silver nitrate (AgNO₃/NH₃), warm in water bath",
+      notes: "Aldehyde → silver mirror. Ketone: no reaction. Distinguishes aldehyde from ketone.",
+      expanded: {
+        mechanism: [
+          { label: "Preparation of Tollens'", text: "Add NaOH to AgNO₃ → brown Ag₂O precipitate. Dissolve in excess NH₃ → colourless [Ag(NH₃)₂]⁺ (diamminesilver(I) ion) = Tollens' reagent." },
+          { label: "Reaction with aldehyde", text: "The aldehyde is oxidised to a carboxylate ion (RCOO⁻). Ag⁺ in the complex is reduced to Ag metal → deposits as a silver mirror on the inside of the tube." },
+          { label: "Half equations", text: "Ag⁺ + e⁻ → Ag (reduction). RCHO + H₂O → RCOOH + 2H⁺ + 2e⁻ (oxidation of aldehyde)." },
+          { label: "Ketone result", text: "Ketones cannot be oxidised (no H on carbonyl C) → Tollens' negative. Solution remains colourless — no silver mirror." },
+        ],
+        realworld: "Silver mirrors for decorative purposes used to be made using this reaction industrially. The reaction is also used as a demonstration of redox chemistry and qualitative analysis in labs worldwide.",
+        examtip: "Must warm gently in a water bath — do NOT heat directly or allow the tube to boil. A clean glass tube gives a better mirror. Always describe the positive result as 'silver mirror on inside of tube' — not just 'silver precipitate'. Fehling's solution (blue CuSO₄/alkaline solution) → brick-red Cu₂O precipitate is an alternative test for aldehydes.",
+      }
+    },
+  ],
+
+  carboxylic: [
+    {
+      reactant: "Acyl chloride + NH₃", product: "Primary amide + HCl",
+      type: "Acylation / Condensation", mech: "Nucleophilic addition-elimination",
+      conditions: "Room temperature — very fast, vigorous",
+      notes: "NH₃ acts as nucleophile. Product: RCONH₂. HCl produced reacts with excess NH₃ → NH₄Cl.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1 — Nucleophilic addition", text: "Lone pair on N of NH₃ attacks the electrophilic carbonyl C of the acyl chloride. C=O π bond breaks → O⁻ tetrahedral intermediate." },
+          { label: "Step 2 — Elimination", text: "Cl⁻ leaves (good leaving group). C=O reforms → amide bond (C–N adjacent to C=O) formed." },
+          { label: "Step 3 — Deprotonation", text: "H⁺ is lost from N (protonated during step 1) → primary amide RCONH₂. HCl produced." },
+          { label: "Secondary reaction", text: "HCl reacts with excess NH₃: NH₃ + HCl → NH₄Cl (white solid/fumes). Always use excess NH₃ to neutralise HCl." },
+        ],
+        curly: "NH₃ lone pair → C=O carbon (acyl chloride)\nC=O π bond → O⁻\nC–Cl bond → Cl⁻ leaves\nC=O reforms → amide",
+        naming: [
+          ["Acyl chloride", "Amide product"],
+          ["Ethanoyl chloride (CH₃COCl)", "Ethanamide (CH₃CONH₂)"],
+          ["Propanoyl chloride", "Propanamide"],
+          ["Benzoyl chloride (C₆H₅COCl)", "Benzamide (C₆H₅CONH₂)"],
+        ],
+        examtip: "The mechanism is nucleophilic addition-elimination — NOT simple substitution. The C=O is present throughout (addition → tetrahedral intermediate → elimination → C=O restored). Must show C=O forming back in the last step. Acyl chlorides are much more reactive than carboxylic acids toward NH₃ — no catalyst needed, room temperature, irreversible.",
+      }
+    },
+    {
+      reactant: "Ester + NaOH(aq)", product: "Carboxylate salt + alcohol",
+      type: "Base hydrolysis (saponification)", mech: "Nucleophilic addition-elimination",
+      conditions: "NaOH(aq), heat under reflux",
+      notes: "Irreversible — carboxylate salt formed, not acid. Drives equilibrium to completion.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1", text: "OH⁻ (nucleophile) attacks the electrophilic carbonyl C of the ester → tetrahedral intermediate with O⁻." },
+          { label: "Step 2", text: "The OR group (alkoxide) is expelled as a leaving group. C=O reforms → carboxylic acid formed initially." },
+          { label: "Step 3", text: "The carboxylic acid is immediately deprotonated by OH⁻ → carboxylate anion (RCOO⁻) + H₂O. This step makes the reaction IRREVERSIBLE — the carboxylate doesn't react back." },
+        ],
+        naming: [
+          ["Ester", "Carboxylate salt", "Alcohol"],
+          ["Ethyl ethanoate + NaOH", "Sodium ethanoate (CH₃COONa)", "Ethanol"],
+          ["Methyl benzoate + NaOH", "Sodium benzoate", "Methanol"],
+        ],
+        realworld: "Saponification = soap-making. Fats (triesters of glycerol and fatty acids) + NaOH → soap (sodium salt of fatty acid = sodium carboxylate) + glycerol. The long hydrocarbon tail of soap is hydrophobic (attracted to grease); the carboxylate head is hydrophilic (attracted to water) → emulsification of grease.",
+        examtip: "Contrast: acid hydrolysis (dilute H₂SO₄, reversible, gives carboxylic acid) vs base hydrolysis (NaOH, irreversible, gives carboxylate salt). The irreversibility of base hydrolysis is because the final step (deprotonation of RCOOH by NaOH) is essentially irreversible — Ka of carboxylic acid << Ka of water.",
+      }
+    },
+    {
+      reactant: "Carboxylic acid + Na₂CO₃", product: "Carboxylate salt + H₂O + CO₂",
+      type: "Acid-base", mech: "—",
+      conditions: "Room temperature, aqueous",
+      notes: "CO₂ effervescence distinguishes carboxylic acid from phenol (phenol does NOT react with Na₂CO₃).",
+      expanded: {
+        mechanism: [
+          { label: "Reaction", text: "2RCOOH + Na₂CO₃ → 2RCOONa + H₂O + CO₂. The carboxylic acid (pKa ~4-5) is strong enough to displace CO₂ from carbonate (H₂CO₃ is weaker acid, pKa ~6.3)." },
+          { label: "Why phenol doesn't react", text: "Phenol (pKa ~10) is a much weaker acid than carboxylic acids — not acidic enough to displace CO₂ from carbonate. Phenol only reacts with NaOH (stronger base), not Na₂CO₃." },
+          { label: "Test", text: "Positive result: vigorous fizzing/effervescence (CO₂ gas). Test gas with limewater — turns milky if CO₂. This confirms the compound is a carboxylic acid, not a phenol or alcohol." },
+        ],
+        realworld: "Sodium bicarbonate (NaHCO₃, baking soda) reacts with carboxylic acids in baking — CO₂ produced causes dough to rise. Antacid tablets use carbonate/bicarbonate to neutralise stomach acid (HCl). Sodium carboxylates (soaps, sodium benzoate) used as food preservatives.",
+        examtip: "This is a key distinguishing test. Carboxylic acid: reacts with Na₂CO₃ → CO₂. Phenol: reacts with NaOH but NOT Na₂CO₃. Alcohol: does not react with either carbonate or NaOH (pKa ~16, very weak acid). This test often appears in 'suggest how to distinguish' questions.",
+      }
+    },
+    {
+      reactant: "Carboxylic acid + LiAlH₄", product: "Primary alcohol",
+      type: "Reduction", mech: "—",
+      conditions: "LiAlH₄ in dry ether; then careful hydrolysis with water",
+      notes: "NaBH₄ CANNOT reduce COOH. Must use LiAlH₄.",
+      expanded: {
+        mechanism: [
+          { label: "Why LiAlH₄?", text: "COOH is not easily reduced — the carbonyl is deactivated by the adjacent OH group. NaBH₄ is too mild. LiAlH₄ provides a much more reactive hydride (H⁻) source, capable of reducing even COOH." },
+          { label: "Reaction", text: "RCOOH + LiAlH₄ → RCH₂OH (primary alcohol) after hydrolysis. The COOH group loses both oxygen atoms and gains 2H → CH₂OH." },
+          { label: "Safety", text: "LiAlH₄ reacts violently with water and alcohols — must use dry ether as solvent. Add water very carefully at the end (hydrolysis step) — exothermic and can splatter." },
+        ],
+        naming: [
+          ["Carboxylic acid", "Primary alcohol product"],
+          ["Ethanoic acid (CH₃COOH)", "Ethanol (CH₃CH₂OH)"],
+          ["Propanoic acid", "Propan-1-ol"],
+          ["Benzoic acid (C₆H₅COOH)", "Phenylmethanol (C₆H₅CH₂OH)"],
+        ],
+        examtip: "A common exam question is 'why can't NaBH₄ be used here?' — answer: NaBH₄ is a mild reducing agent, only reduces aldehydes and ketones (C=O), not carboxylic acids. LiAlH₄ is a strong reducing agent that reduces COOH, esters, amides, and nitriles too. Always mention 'dry ether' solvent in conditions.",
+      }
+    },
+  ],
+
+  amines: [
+    {
+      reactant: "Nitrobenzene + Sn/HCl → NaOH", product: "Phenylamine",
+      type: "Reduction", mech: "—",
+      conditions: "Sn + conc HCl, heat under reflux; then NaOH(aq) to liberate free amine",
+      notes: "ArNO₂ → ArNH₂. Links aromatic chemistry to amines.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1 — Reduction", text: "Tin (Sn) acts as the reducing agent in acidic (HCl) solution. The nitro group (–NO₂) is reduced to an ammonium salt (–NH₃⁺Cl⁻) — phenylammonium chloride." },
+          { label: "Step 2 — Liberation", text: "NaOH (excess) is added to the cooled mixture. It deprotonates the phenylammonium salt → free phenylamine (aniline) is liberated." },
+          { label: "Overall", text: "C₆H₅NO₂ + 6[H] → C₆H₅NH₂ + 2H₂O. [H] represents the reducing equivalents from Sn/HCl." },
+          { label: "Phenylamine properties", text: "Phenylamine is a primary aromatic amine. It is a weak base — the lone pair on N is delocalised into the benzene ring, reducing its availability to accept H⁺. Much weaker base than aliphatic amines." },
+        ],
+        naming: [
+          ["Nitro compound", "Amine product"],
+          ["Nitrobenzene (C₆H₅NO₂)", "Phenylamine / aniline (C₆H₅NH₂)"],
+          ["4-nitrotoluene", "4-methylphenylamine (4-toluidine)"],
+          ["1,3-dinitrobenzene", "1,3-diaminobenzene (m-phenylenediamine)"],
+        ],
+        realworld: "Phenylamine is the key starting material for azo dye synthesis. Reaction sequence: benzene → (nitration) → nitrobenzene → (reduction/Sn, HCl) → phenylamine → (diazotisation with NaNO₂/HCl, 0-5°C) → diazonium salt → (coupling with phenol/naphthol) → azo dye. Azo dyes are used in textiles (over 50% of all synthetic dyes), food colouring (tartrazine, sunset yellow), and inkjet printing.",
+        examtip: "Two-step procedure must be remembered: (1) Sn + conc HCl, reflux. (2) NaOH to liberate the amine. A common error is forgetting step 2 — the NaOH step. Also: phenylamine is toxic and carcinogenic — handle with great care. Must not be confused with phenylalanine (an amino acid).",
+      }
+    },
+    {
+      reactant: "Primary amine + excess halogenoalkane", product: "2°→3°→ Quaternary ammonium salt",
+      type: "Successive nucleophilic substitution", mech: "SN2",
+      conditions: "Heat, ethanolic, excess halogenoalkane",
+      notes: "Each amine can react further. Quaternary salt has no lone pair → cannot react further.",
+      expanded: {
+        mechanism: [
+          { label: "1° amine formation", text: "NH₃ + RBr → RNH₂ + HBr. Primary amine formed — still has lone pair on N." },
+          { label: "2° amine formation", text: "RNH₂ + RBr → R₂NH + HBr. Secondary amine formed — lone pair still available." },
+          { label: "3° amine formation", text: "R₂NH + RBr → R₃N + HBr. Tertiary amine — lone pair still available." },
+          { label: "Quaternary ammonium salt", text: "R₃N + RBr → R₄N⁺Br⁻. No lone pair on N anymore — cannot act as nucleophile or base. Reaction stops here." },
+        ],
+        naming: [
+          ["Product", "Name example (from ethyl bromide)", "Lone pair?"],
+          ["RNH₂", "Ethylamine", "Yes — can react further"],
+          ["R₂NH", "Diethylamine", "Yes — can react further"],
+          ["R₃N", "Triethylamine", "Yes — can react further"],
+          ["R₄N⁺Br⁻", "Tetraethylammonium bromide", "No — reaction stops"],
+        ],
+        realworld: "QUATERNARY AMMONIUM SALTS AS CATIONIC SURFACTANTS: Structure = long hydrocarbon tail (hydrophobic) + N⁺ head (hydrophilic). The positive charge gives them unique properties: (1) Fabric softeners — quaternary salts adsorb onto negatively charged fabric fibres, coating them and reducing static + friction → soft feel. (2) Antiseptics/disinfectants (e.g. cetrimide, benzalkonium chloride) — the cationic head disrupts negatively charged bacterial cell membranes → kills bacteria. (3) Hair conditioners — coat negatively charged hair fibres → reduce tangles, add shine. (4) Emulsifiers in food and cosmetics. Trade names: QUAT, Arquad.",
+        examtip: "The question 'why use excess NH₃?' = to suppress over-alkylation, keeping the primary amine as the major product. The question 'what is a quaternary ammonium salt used for?' = cationic surfactant. Must be able to explain why they are surface active: long hydrophobic tail + charged hydrophilic head. The key feature of a CATIONIC surfactant is the positive charge on N — this distinguishes it from anionic surfactants (e.g. sodium dodecyl sulfate, SDS — negatively charged).",
+      }
+    },
+    {
+      reactant: "Amine + acyl chloride", product: "N-substituted amide + HCl",
+      type: "Acylation / Condensation", mech: "Nucleophilic addition-elimination",
+      conditions: "Room temperature",
+      notes: "Amine N is the nucleophile. Fast and irreversible.",
+      expanded: {
+        mechanism: [
+          { label: "Step 1", text: "Lone pair on N of the amine attacks the electrophilic carbonyl C of the acyl chloride (very δ+ due to Cl and O withdrawing electrons)." },
+          { label: "Step 2", text: "C=O π bond breaks → O⁻. New C–N bond has formed. Tetrahedral intermediate." },
+          { label: "Step 3", text: "Cl⁻ leaves (good leaving group). C=O π bond reforms. N–H proton is lost (deprotonation) → N-substituted amide." },
+          { label: "By-product", text: "HCl produced. If excess amine present, HCl reacts with amine → ammonium salt (e.g. RNH₃⁺Cl⁻). Use excess amine to neutralise the HCl." },
+        ],
+        curly: "N lone pair → C=O carbon (acyl chloride)\nC=O π bond → O⁻\nC–Cl → Cl⁻ leaves\nC=O reforms + H⁺ lost from N",
+        naming: [
+          ["Amine", "Acyl chloride", "N-substituted amide product"],
+          ["Methylamine (CH₃NH₂)", "Ethanoyl chloride (CH₃COCl)", "N-methylethanamide (CH₃CONHCH₃)"],
+          ["Ethylamine", "Propanoyl chloride", "N-ethylpropanamide"],
+          ["Phenylamine (C₆H₅NH₂)", "Ethanoyl chloride", "N-phenylethanamide (acetanilide)"],
+        ],
+        realworld: "Paracetamol (acetaminophen) is an N-substituted amide — made by acylation of 4-aminophenol with ethanoic anhydride (safer than ethanoyl chloride). Nylon-6,6 has amide bonds throughout its polymer chain. Kevlar (used in body armour, racing car chassis, bicycle tyres) is a polyamide made from acylation reactions between aromatic diamine and aromatic diacid chloride.",
+        examtip: "N-substituted amide naming: N-[alkyl group from amine][parent amide from acid]. The N tells you the alkyl group is on the nitrogen. The acid anhydride version gives the same amide product but also produces a carboxylic acid (not HCl) — safer in practice.",
+      }
+    },
+    {
+      reactant: "Base strength comparison", product: "Aliphatic > NH₃ > Aromatic amine",
+      type: "Acid-base concept", mech: "—",
+      conditions: "—",
+      notes: "Lone pair availability on N determines base strength.",
+      expanded: {
+        mechanism: [
+          { label: "Why aliphatic amines are stronger bases than NH₃", text: "Alkyl groups are electron donating (+I effect) — they push electron density toward N, increasing the availability of the lone pair → more willing to accept H⁺ → stronger base." },
+          { label: "Why phenylamine is a weaker base than NH₃", text: "The lone pair on N is partially delocalised into the π system of the benzene ring (conjugation). This makes the lone pair less available to accept H⁺ → weaker base than NH₃." },
+          { label: "Evidence", text: "pKb values: phenylamine pKb ≈ 9.4 (very weak base), NH₃ pKb ≈ 4.7, methylamine pKb ≈ 3.4 (stronger base)." },
+          { label: "Consequence for reactions", text: "Phenylamine is such a weak base that it reacts with strong acids (HCl) but not weak acids. Aliphatic amines react readily with both strong and weak acids, and are better nucleophiles." },
+        ],
+        realworld: "The difference in base strength has practical consequences: phenylamine used in dye synthesis (diazotisation occurs at 0-5°C because phenylamine is a weaker nucleophile/base — the diazonium salt is more stable). Aliphatic amines like ethylenediamine are used as ligands in metal coordination chemistry (lone pair on N coordinates to metal).",
+        examtip: "Classic exam question: 'Explain why phenylamine is a weaker base than methylamine.' Answer must include: (1) lone pair on N in phenylamine is delocalised into/conjugated with the benzene ring π system, (2) lone pair less available to accept H⁺, (3) methylamine has +I effect from CH₃ group making lone pair MORE available. Always state 'availability of the lone pair on N' — this is the key phrase examiners want.",
+      }
+    },
+  ],
+
+  aromatic: [
+    {
+      reactant: "Benzene + conc HNO₃", product: "Nitrobenzene + H₂O",
+      type: "Nitration / Electrophilic substitution", mech: "Electrophilic substitution",
+      conditions: "Conc HNO₃ + conc H₂SO₄, below 55°C, 30-60 min",
+      notes: "Electrophile: NO₂⁺ (nitronium ion). Keep below 55°C to prevent dinitration.",
+      expanded: {
+        mechanism: [
+          { label: "Generation of NO₂⁺ (electrophile)", text: "Conc H₂SO₄ protonates HNO₃: HNO₃ + H₂SO₄ → H₂NO₃⁺ + HSO₄⁻. The protonated nitric acid loses water: H₂NO₃⁺ → NO₂⁺ + H₂O. Overall: HNO₃ + 2H₂SO₄ → NO₂⁺ + H₃O⁺ + 2HSO₄⁻." },
+          { label: "Step 1 — Electrophilic attack", text: "NO₂⁺ is attracted to the electron-rich π system of benzene. The π electrons attack NO₂⁺ → new C–N bond forms on one carbon of the ring. The ring becomes non-aromatic (arenium ion / Wheland intermediate) — the ring has a positive charge and is no longer planar at that carbon." },
+          { label: "Step 2 — Restoration of aromaticity", text: "HSO₄⁻ (or H₂O) acts as a base and removes the H⁺ from the carbon that was attacked. The two electrons of the C–H bond reform the π system → aromaticity is fully restored. Net result: H replaced by NO₂." },
+        ],
+        curly: "H₂SO₄ + HNO₃ → NO₂⁺ + H₃O⁺ + 2HSO₄⁻\n\nElectrophilic attack:\nπ electrons (benzene ring) → NO₂⁺\n→ arenium ion (ring + NO₂, ring non-aromatic)\n→ HSO₄⁻ removes H⁺\n→ ring π system restored (aromaticity regained)",
+        naming: [
+          ["Reactant", "Product", "Name"],
+          ["Benzene + HNO₃", "C₆H₅NO₂", "Nitrobenzene"],
+          ["Methylbenzene + HNO₃", "2-nitromethylbenzene (major) + 4-nitromethylbenzene", "o- and p-nitrotoluene"],
+          ["Nitrobenzene + HNO₃ (excess, higher temp)", "1,3-dinitrobenzene", "m-dinitrobenzene"],
+        ],
+        realworld: "Nitration is used in manufacture of: (1) TNT (2,4,6-trinitrotoluene) — explosive used in mining, demolition, military. (2) RDX and other military explosives. (3) Nitrobenzene → phenylamine → azo dyes (over 50% of synthetic dyes). (4) Paracetamol: nitrobenzene → nitrophenol → aminophenol → paracetamol. Temperature control is critical — above 55°C gives dinitration (unwanted in most syntheses).",
+        examtip: "Must show: (1) generation of NO₂⁺ from HNO₃ + H₂SO₄, (2) π electrons attack NO₂⁺ (NOT NO₂⁺ attacks ring — electrons do the moving), (3) arenium ion intermediate (ring loses aromaticity temporarily), (4) H⁺ lost to restore aromaticity. A very common error is not showing the arenium ion intermediate or not restoring aromaticity at the end. Curly arrow must START from the π electrons, not from a C atom.",
+      }
+    },
+    {
+      reactant: "Benzene + RCOCl + AlCl₃", product: "Aryl ketone + HCl",
+      type: "Friedel-Crafts acylation", mech: "Electrophilic substitution",
+      conditions: "Anhydrous AlCl₃ (halogen carrier), anhydrous conditions, gentle heat",
+      notes: "Electrophile: acylium ion RCO⁺. AlCl₃ is regenerated. Product is a ketone.",
+      expanded: {
+        mechanism: [
+          { label: "Generation of acylium ion (electrophile)", text: "AlCl₃ (a Lewis acid) accepts a lone pair from the Cl of the acyl chloride: RCOCl + AlCl₃ → RCO⁺ + AlCl₄⁻. The acylium ion RCO⁺ has a full positive charge on C — a strong electrophile. The C–O has some triple bond character: RC≡O⁺." },
+          { label: "Step 1 — Electrophilic attack", text: "RCO⁺ attacks the electron-rich benzene ring. π electrons form a new bond to the acylium carbon → arenium ion intermediate (ring non-aromatic, positive charge)." },
+          { label: "Step 2 — Restoration of aromaticity", text: "AlCl₄⁻ acts as base and removes H⁺ from the ring → aromaticity restored. AlCl₃ is regenerated (catalytic). Product: aryl ketone (phenyl group attached to C=O)." },
+        ],
+        curly: "RCOCl + AlCl₃ → RCO⁺ + AlCl₄⁻\n\nπ electrons (benzene) → C of RCO⁺\n→ arenium ion\nAlCl₄⁻ removes H⁺ → aromaticity restored\nAlCl₃ regenerated",
+        naming: [
+          ["Acyl chloride", "Product ketone", "Name"],
+          ["Ethanoyl chloride (CH₃COCl)", "C₆H₅COCH₃", "Phenylethanone (acetophenone)"],
+          ["Propanoyl chloride (C₂H₅COCl)", "C₆H₅COC₂H₅", "1-phenylpropan-1-one"],
+          ["Benzoyl chloride (C₆H₅COCl)", "C₆H₅COC₆H₅", "Diphenylmethanone (benzophenone)"],
+        ],
+        realworld: "Friedel-Crafts acylation is one of the most important reactions in pharmaceutical synthesis — used to introduce a carbonyl group onto a benzene ring in a controlled way. The ketone product can then be reduced (NaBH₄ → secondary alcohol), or undergo further reactions. Example: synthesis of ibuprofen involves Friedel-Crafts acylation. Preferred over alkylation because: (1) no over-reaction (C=O deactivates ring), (2) product is predictable (single monosubstituted product).",
+        examtip: "Must know: AlCl₃ is the halogen carrier (Lewis acid). Conditions must be ANHYDROUS — water destroys AlCl₃. AlCl₃ is regenerated at the end (catalytic). The acylium ion (RCO⁺) is the electrophile — not AlCl₃ itself. Friedel-Crafts ALKYLATION is less useful because: alkyl groups activate the ring → polyalkylation occurs. Acylation gives clean monosubstitution.",
+      }
+    },
+    {
+      reactant: "Benzene + 3H₂", product: "Cyclohexane",
+      type: "Hydrogenation", mech: "—",
+      conditions: "Ni catalyst, high temperature and pressure",
+      notes: "ΔH = −208 kJ/mol (measured). Predicted (Kekulé) = −360. Difference = 152 kJ/mol = delocalisation energy.",
+      expanded: {
+        mechanism: [
+          { label: "Thermochemical argument", text: "Cyclohexene (1 double bond): ΔH_hyd = −120 kJ/mol. Kekulé benzene (3 double bonds): predicted ΔH_hyd = 3 × −120 = −360 kJ/mol. Actual measured value for benzene = −208 kJ/mol." },
+          { label: "Interpretation", text: "Benzene releases 152 kJ/mol LESS energy than predicted. This means real benzene is already 152 kJ/mol MORE stable than the Kekulé structure. This extra stability comes from delocalisation of π electrons over all 6 carbons." },
+          { label: "Consequence", text: "Because benzene is so stable (152 kJ/mol delocalisation energy), addition reactions that would destroy the π system are energetically unfavourable. Substitution preserves the ring → preferred." },
+        ],
+        naming: [
+          ["Compound", "ΔH hydrogenation", "Note"],
+          ["Cyclohexene (1 C=C)", "−120 kJ/mol", "Experimental"],
+          ["Kekulé benzene (predicted, 3 C=C)", "−360 kJ/mol", "Theoretical"],
+          ["Real benzene", "−208 kJ/mol", "Experimental"],
+          ["Delocalisation energy", "152 kJ/mol", "= −360 − (−208)"],
+        ],
+        realworld: "Cyclohexane (product of benzene hydrogenation) is used as a solvent and in manufacture of nylon (via oxidation to cyclohexanone → caprolactam → nylon-6). Industrial hydrogenation of benzene uses a nickel or palladium catalyst. Note: benzene itself is a known carcinogen — strict exposure limits apply.",
+        examtip: "The three numbers to memorise: −120 (cyclohexene), −360 (predicted), −208 (actual benzene). The difference = 152 kJ/mol. Must be able to: (1) state and explain the calculation, (2) explain why the difference shows extra stability, (3) link this to preference for substitution over addition. This is a guaranteed question in AQA papers on aromatic chemistry.",
+      }
+    },
+    {
+      reactant: "Benzene + Cl₂/Br₂ + halogen carrier", product: "Halobenzene + HX",
+      type: "Halogenation / Electrophilic substitution", mech: "Electrophilic substitution",
+      conditions: "AlCl₃ or FeBr₃ catalyst, anhydrous, NO UV light",
+      notes: "Without catalyst: no reaction. UV light → free radical substitution on side chain (not ring).",
+      expanded: {
+        mechanism: [
+          { label: "Generation of electrophile", text: "AlCl₃ (Lewis acid) polarises the Br₂ molecule by accepting a lone pair from Br: Br–Br + AlCl₃ → Br⁺---Br---AlCl₃. The terminal Br becomes δ+ (or effectively Br⁺) — the electrophile." },
+          { label: "Step 1 — Electrophilic attack", text: "π electrons attack the δ+ Br → new C–Br bond forms on one carbon. Ring becomes non-aromatic (arenium ion). AlBr₄⁻ or AlCl₃Br⁻ complex formed." },
+          { label: "Step 2 — Restoration", text: "AlBr₄⁻ removes H⁺ from the ring → aromaticity restored. HBr is released. AlBr₃ regenerated (catalytic)." },
+          { label: "Without catalyst vs UV", text: "Without catalyst: Br₂ is not polarised enough to attack the stable benzene ring — no reaction. UV light: causes homolytic fission → free radical substitution on the SIDE CHAIN (e.g. of methylbenzene), not on the ring itself." },
+        ],
+        naming: [
+          ["Halogen", "Product", "Name"],
+          ["Cl₂ + AlCl₃", "C₆H₅Cl", "Chlorobenzene"],
+          ["Br₂ + FeBr₃", "C₆H₅Br", "Bromobenzene"],
+          ["Br₂ + AlCl₃ (methylbenzene, 2 possible positions)", "2-bromotoluene + 4-bromotoluene", "ortho- and para- products (CH₃ is activating + ortho/para director)"],
+        ],
+        realworld: "Chlorobenzene: used as a solvent and intermediate in synthesis of pesticides (DDT historically), pharmaceuticals, and dyes. Bromobenzene: used as a solvent and in Grignard reactions (C₆H₅MgBr — phenylmagnesium bromide used in synthesis). Polychlorinated biphenyls (PCBs) — made by halogenation of biphenyl — were widely used as electrical insulators but are now banned due to extreme environmental persistence and toxicity.",
+        examtip: "Must distinguish: (1) Br₂ + AlCl₃/FeBr₃, anhydrous, dark → electrophilic substitution on ring. (2) Br₂ + UV light → free radical substitution on side chain (of alkylbenzenes). This contrast is a common exam question. Also: benzene + Br₂ without catalyst = NO REACTION (unlike alkenes which decolourise bromine readily — this is another way to distinguish benzene from cyclohexene).",
+      }
+    },
+  ],
+
+  polymers: [
+    {
+      reactant: "Dicarboxylic acid + diol", product: "Polyester + H₂O",
+      type: "Condensation polymerisation", mech: "Nucleophilic addition-elimination",
+      conditions: "High temperature, acid catalyst",
+      notes: "Ester linkage (–COO–) between monomers. H₂O lost per link.",
+      expanded: {
+        mechanism: [
+          { label: "Repeat unit", text: "Each monomer contributes to the repeat unit: –[OC–R–COO–R'–O]ₙ– where R = chain from diacid, R' = chain from diol. The ester bond (–COO–) is the linkage." },
+          { label: "Condensation", text: "HOOC–R–COOH + HO–R'–OH → –OOC–R–COO–R'–O– + H₂O. Both monomers must be bifunctional (two reactive groups each) for a polymer (not monomer) to form." },
+          { label: "Hydrolysis", text: "Polyesters can be hydrolysed back to monomers by acid or base (saponification). This makes them recyclable in principle — chemical recycling by hydrolysis." },
+        ],
+        naming: [
+          ["Diacid monomer", "Diol monomer", "Polyester", "Uses"],
+          ["Benzene-1,4-dicarboxylic acid (terephthalic acid)", "Ethane-1,2-diol", "PET (Terylene/Dacron)", "Bottles, fleece clothing, film"],
+          ["Hexanedioic acid (adipic acid)", "Hexane-1,6-diol", "Polyester (less common)", "Adhesives"],
+        ],
+        realworld: "PET (poly(ethylene terephthalate)): most widely recycled plastic (code 1). Used in drinks bottles, food packaging, fleece jackets (recycled from bottles). Biodegradable polyesters (PLA — polylactic acid from lactic acid) used in compostable packaging and 3D printing filament. Polyester fibres (Dacron) used in clothing, sails, ropes. Kevlar (though technically a polyamide) is structurally similar — aromatic rings give exceptional strength.",
+        examtip: "Draw repeat unit carefully: show –CO–O– (ester bond) clearly. H₂O is lost per link (not HCl). Identify the bond formed from the functional groups: COOH + OH → COO– (ester) + H₂O. Contrast with polyamide: COOH + NH₂ → CONH (amide) + H₂O. Polyesters can be hydrolysed — this is how they differ fundamentally from addition polymers (which cannot be easily broken down).",
+      }
+    },
+    {
+      reactant: "Dicarboxylic acid + diamine", product: "Polyamide + H₂O",
+      type: "Condensation polymerisation", mech: "Nucleophilic addition-elimination",
+      conditions: "High temperature or interfacial polymerisation",
+      notes: "Amide (peptide) bond –CONH– between monomers. H₂O lost per link.",
+      expanded: {
+        mechanism: [
+          { label: "Amide bond formation", text: "COOH group reacts with NH₂ group → amide bond (–CO–NH–) + H₂O. This is the same as the condensation of a carboxylic acid with an amine." },
+          { label: "Repeat unit (Nylon-6,6)", text: "–[NH(CH₂)₆NH–CO(CH₂)₄CO]ₙ–. The 6,6 refers to the 6 carbons in the diamine and 6 carbons in the diacid." },
+          { label: "Interfacial polymerisation", text: "Can be done at room temperature using an acyl chloride instead of carboxylic acid: dissolved in organic solvent (e.g. hexane) on top of aqueous diamine solution. Polymer forms at the interface. The 'Nylon rope trick' demonstration." },
+        ],
+        naming: [
+          ["Diamine", "Diacid (or diacid chloride)", "Polyamide name", "Uses"],
+          ["1,6-diaminohexane", "Hexanedioic acid", "Nylon-6,6", "Rope, tights, toothbrush bristles, parachutes"],
+          ["1,6-diaminohexane", "Hexanedioyl dichloride", "Nylon-6,6 (acyl chloride route)", "Lab demonstration"],
+          ["1,4-diaminobenzene", "Benzene-1,4-dicarbonyl dichloride", "Kevlar", "Body armour, racing cars, bicycle tyres"],
+        ],
+        realworld: "NYLON: discovered by DuPont in 1935 — the first fully synthetic fibre. Replaced silk in stockings during WWII. Now used in toothbrush bristles, climbing ropes, fishing line, gears and bearings (low friction). KEVLAR: 5× stronger than steel by weight. Used in bullet-proof vests, military helmets, racing car chassis, Formula 1 brake pads, bicycle tyres, cut-resistant gloves. The aromatic rings in Kevlar allow close packing and strong intermolecular forces — exceptional strength.",
+        examtip: "Nylon-6,6: the two 6s refer to the carbon counts of each monomer (6C diamine + 6C diacid). Draw the amide bond clearly: –CO–NH– (NOT –CO–N– or –C–NH–). H₂O is lost per amide bond formed. In the acyl chloride route: HCl is lost instead of H₂O. Hydrolysis (acid or base) breaks the amide bonds → monomers recovered. This is chemical recycling.",
+      }
+    },
+    {
+      reactant: "n × Alkene monomer", product: "Addition polymer",
+      type: "Addition polymerisation", mech: "Radical chain mechanism",
+      conditions: "High pressure, radical initiator or Ziegler-Natta catalyst",
+      notes: "No small molecule lost. C=C opens → C–C single bonds throughout chain.",
+      expanded: {
+        mechanism: [
+          { label: "No small molecule lost", text: "This is the defining feature of addition polymerisation. Every atom of every monomer ends up in the polymer. Mass of polymer = sum of masses of all monomers." },
+          { label: "Repeat unit", text: "The repeat unit is the monomer with its double bond opened. Draw with bonds crossing the brackets and n outside." },
+          { label: "HDPE vs LDPE", text: "High density poly(ethene) HDPE: Ziegler-Natta catalyst, linear chains, closely packed → high density, high melting point, rigid. Low density poly(ethene) LDPE: radical initiator, branched chains, less packed → lower density, lower melting point, flexible." },
+        ],
+        naming: [
+          ["Monomer", "Polymer", "Properties", "Uses"],
+          ["Ethene CH₂=CH₂", "Poly(ethene) HDPE/LDPE", "Waxy solid, inert, flexible", "Carrier bags, bottles, pipes, packaging"],
+          ["Propene CH₃CH=CH₂", "Poly(propene) PP", "Tough, heat-resistant", "Crates, ropes, car bumpers, carpets"],
+          ["Chloroethene CH₂=CHCl", "Poly(chloroethene) PVC", "Hard (rigid PVC) or soft (plasticised)", "Pipes, window frames, cables, flooring"],
+          ["Tetrafluoroethene CF₂=CF₂", "PTFE (Teflon)", "Non-stick, very inert, high melting point", "Non-stick cookware, plumbing tape, lab equipment"],
+          ["Phenylethene C₆H₅CH=CH₂", "Polystyrene", "Rigid or foam form", "Packaging (foam), disposable cups, insulation"],
+        ],
+        realworld: "ENVIRONMENTAL ISSUES: Addition polymers are non-biodegradable because C–C bonds are not susceptible to biological attack. Solutions: (1) Mechanical recycling — melt and re-form (limited — quality degrades). (2) Feedstock recycling — crack back to monomers (energy intensive). (3) Combustion — energy recovery (releases CO₂). (4) Photodegradable polymers — break down under UV. (5) Bio-based alternatives — PLA (polylactic acid from corn starch) is biodegradable in industrial composting conditions.",
+        examtip: "A very common exam question: draw the repeat unit of a given polymer, or identify the monomer from the repeat unit. Remember: the repeat unit has the double bond OPENED — the C–C single bond is in the chain. Never draw the double bond in the repeat unit of an addition polymer (it's been broken). Contrast with condensation polymers: H₂O or HCl is lost, the linkage is an ester or amide bond, and they CAN be hydrolysed.",
+      }
+    },
+  ],
+};
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function buildCard(r, idx) {
+  const mechSteps = r.expanded.mechanism.map(s =>
+    `<li><span><strong>${s.label}:</strong> ${s.text}</span></li>`
+  ).join('');
+
+  const curlyBlock = r.expanded.curly
+    ? `<div class="exp-section"><span class="exp-label elec">Curly Arrow Summary</span><div class="curly">${r.expanded.curly}</div></div>`
+    : '';
+
+  const elecBlock = r.expanded.electrophile
+    ? `<div class="exp-section"><span class="exp-label elec">Electrophile Generation</span><div class="exp-content"><p>${r.expanded.electrophile}</p></div></div>`
+    : '';
+
+  let namingBlock = '';
+  if (r.expanded.naming) {
+    const rows = r.expanded.naming.map((row, i) =>
+      i === 0
+        ? `<tr>${row.map(h => `<th>${h}</th>`).join('')}</tr>`
+        : `<tr>${row.map(c => `<td>${c}</td>`).join('')}</tr>`
+    ).join('');
+    namingBlock = `<div class="exp-section"><span class="exp-label naming">Naming Conventions & Examples</span><table class="naming-table">${rows}</table></div>`;
+  }
+
+  const realBlock = r.expanded.realworld
+    ? `<div class="exp-section"><span class="exp-label realworld">Real-World Applications</span><div class="exp-content"><p>${r.expanded.realworld}</p></div></div>`
+    : '';
+
+  const tipBlock = r.expanded.examtip
+    ? `<div class="exp-section"><span class="exp-label examtip">⚑ Exam Tips & Common Errors</span><div class="exp-content"><p>${r.expanded.examtip}</p></div></div>`
+    : '';
+
+  const mechBlock = `<div class="exp-section"><span class="exp-label mech">Full Mechanism</span><ol class="mech-steps">${mechSteps}</ol></div>`;
+
+  return `<div class="reaction-card" onclick="toggle(this)">
+    <div class="card-top">
+      <div class="arrow-row">
+        <span class="reactant-tag">${r.reactant}</span>
+        <span class="arrow-symbol">→</span>
+        <span class="product-tag">${r.product}</span>
+      </div>
+      <div class="meta-row">
+        <span class="badge badge-type">${r.type}</span>
+        ${r.mech !== '—' ? `<span class="badge badge-mech">${r.mech}</span>` : ''}
+      </div>
+      <div class="conditions-box"><strong>Conditions / Reagents</strong>${r.conditions}</div>
+      <div class="notes-box">${r.notes}</div>
+      <div class="click-hint">▼ click to expand full mechanism & notes</div>
+    </div>
+    <div class="card-expanded">
+      ${mechBlock}
+      ${curlyBlock}
+      ${elecBlock}
+      ${namingBlock}
+      ${realBlock}
+      ${tipBlock}
+    </div>
+  </div>`;
+}
+
+Object.entries(DATA).forEach(([key, reactions]) => {
+  const grid = document.getElementById('grid-' + key);
+  if (grid) grid.innerHTML = reactions.map((r, i) => buildCard(r, i)).join('');
+});
+
+function toggle(card) {
+  const panel = card.querySelector('.card-expanded');
+  const hint = card.querySelector('.click-hint');
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open');
+  hint.textContent = isOpen ? '▼ click to expand full mechanism & notes' : '▲ click to collapse';
+}
+
+function show(key, el) {
+  document.querySelectorAll('.group-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + key).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
